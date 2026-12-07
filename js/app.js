@@ -143,7 +143,7 @@ const DEFAULT_SETTINGS = { restDefault: 90, autoRest: true, name: '', sound: tru
 const S = {
   workouts: [], active: null, customEx: [], exOverrides: {}, hiddenEx: [], templates: [], hiddenTpl: [],
   settings: { ...DEFAULT_SETTINGS },
-  game: { ledger: {}, streak: { current: 0, best: 0, updated: '' } },
+  game: { ledger: {}, streak: { current: 0, best: 0, updated: '' }, titles: [] },
   ui: {}
 };
 function loadAll() {
@@ -158,7 +158,7 @@ function loadAll() {
   S.settings = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}, isObj) };
   S.settings.restDefault = clamp(Number(S.settings.restDefault) || 90, 10, 900);
   const g = load(KEYS.game, {}, isObj);
-  S.game = { ledger: isObj(g.ledger) ? g.ledger : {}, streak: isObj(g.streak) ? { current: Number(g.streak.current) || 0, best: Number(g.streak.best) || 0, updated: String(g.streak.updated || '') } : { current: 0, best: 0, updated: '' } };
+  S.game = { ledger: isObj(g.ledger) ? g.ledger : {}, streak: isObj(g.streak) ? { current: Number(g.streak.current) || 0, best: Number(g.streak.best) || 0, updated: String(g.streak.updated || '') } : { current: 0, best: 0, updated: '' }, titles: Array.isArray(g.titles) ? g.titles.map(String) : [] };
   Object.keys(S.game.ledger).forEach(k => { const e = S.game.ledger[k]; if (!isObj(e) || !Number.isFinite(Number(e.xp))) delete S.game.ledger[k]; });
   S.ui = load(KEYS.ui, {}, isObj);
 }
@@ -391,7 +391,7 @@ function questsFor(key) {
   all.forEach(q => { q.key = `q:${key}:${q.id}`; q.claimed = !!S.game.ledger[q.key]; });
   return all;
 }
-const claimableCount = () => questsFor(todayKey()).filter(q => !q.manual && q.done && !q.claimed).length;
+const claimableCount = () => questsFor(todayKey()).filter(q => !q.manual && q.done && !q.claimed).length + (bossClaimable() ? 1 : 0);
 
 /* =========================================================
    UI-Grundgerüst: Toast, Sheets, Bestätigung
@@ -640,8 +640,10 @@ function homeStartHTML() {
   const recent = S.workouts.slice(0, 3).map(workoutLi).join('');
   const prs = newPRCount();
   return `${resume}
+    ${backupCardHTML()}
     <div class="section-heading"><h2>Diese Woche</h2></div>
     ${weekCardHTML()}
+    ${calendarCardHTML()}
     <div class="metric-grid">
       <div class="metric"><div class="k">Diese Woche</div><div class="v">${thisWeek}<small>${thisWeek === 1 ? 'Einheit' : 'Einheiten'}</small></div><div class="f">MO–SO</div></div>
       <div class="metric"><div class="k">Volumen</div><div class="v">${fmtVol(vol7)}</div><div class="f">LETZTE 7 TAGE</div></div>
@@ -800,6 +802,7 @@ function exerciseCardHTML(it, idx, total) {
       <button class="mini-btn danger" data-a="item-remove" data-uid="${it.uid}" aria-label="Übung entfernen">${ICON.trash}</button></div>
     <div class="tags" style="margin-top:8px">${inf.primary.map(m => `<span class="tag p">${MUSCLES[m]}</span>`).join('')}${inf.secondary.map(m => `<span class="tag s">${MUSCLES[m]}</span>`).join('')}</div>
     <div class="prev-hint">${esc(prevHint)}</div>
+    ${progressionTipHTML(it, prev)}
     <table class="sets"><colgroup><col class="c-n"><col class="c-prev"><col><col><col class="c-ok"></colgroup>
       <thead><tr><th>Satz</th><th>Vorwert</th><th>kg</th><th>Wdh.</th><th><span class="sr-only">Erledigt</span>✓</th></tr></thead>
       <tbody>${rows}</tbody></table>
@@ -931,11 +934,13 @@ function commitFinish() {
   closeSheet(findSheet('finish'));
   UI.trainSeg = 'plans'; renderView();
   const cq = claimableCount();
+  setTimeout(checkTitles, 1200);
   openSheet({
     id: 'result', eyebrow: 'Mission Complete', title: 'See u starside, Guardian.', dialog: true,
     body: `<div class="center result-art"><img src="assets/kaizen-icon-192.png" alt="" style="width:88px;height:88px;margin:0 auto"><p class="muted" style="margin:8px 0 0">${esc(rec.name)} ist in deinem Verlauf gespeichert.</p></div>
       <div class="kv"><div><span>Dauer</span><b>${fmtDurWords(rec.duration)}</b></div><div><span>Volumen</span><b>${fmtVol(workoutVolume(rec))}</b></div><div><span>Übungen</span><b>${rec.exercises.length}</b></div><div><span>Sätze</span><b>${sets}</b></div></div>
-      ${cq ? `<p class="note box">${cq} ${cq === 1 ? 'Trainingsquest ist' : 'Trainingsquests sind'} erfüllt – hol dir deine XP im Jägerprofil ab.</p>` : ''}`,
+      ${cq ? `<p class="note box">${cq} ${cq === 1 ? 'Trainingsquest ist' : 'Trainingsquests sind'} erfüllt – hol dir deine XP im Jägerprofil ab.</p>` : ''}
+      ${bossClaimable() ? '<p class="note box">Der Wochenboss ist besiegt – hol dir deine XP im Jägerprofil ab.</p>' : ''}`,
     footer: `<button class="btn ghost" data-a="save-workout-as-template" data-id="${esc(rec.id)}">Als Vorlage</button><button class="btn primary" data-a="${cq ? 'goto-quests' : 'sheet-close'}">${cq ? 'Zu den Quests →' : 'Weiter →'}</button>`
   });
 }
@@ -1169,7 +1174,7 @@ function renderQuests() {
   const log = Object.entries(S.game.ledger).filter(([, e]) => e.xp > 0).sort((a, b) => b[1].t - a[1].t).slice(0, 6);
   v.innerHTML = `${pageHead('Dein persönliches System', 'Jägerprofil', 'ARISE.', '覚醒')}
     <section class="system-hero">
-      <div class="system-hero-head"><div><p class="system-kicker">RANG ${ri.cur.rank} · ${ri.level}/${RANKS.length}</p><h2>Rang ${ri.cur.rank}</h2>
+      <div class="system-hero-head"><div><p class="system-kicker">RANG ${ri.cur.rank} · ${ri.level}/${RANKS.length}</p><h2>Rang ${ri.cur.rank}</h2>${equippedTitle() ? `<p class="system-title">「${esc(equippedTitle())}」</p>` : ''}
         <p class="system-next">${ri.next ? `Noch ${fmtN(ri.toNext)} XP bis ${ri.next.rank}` : 'Höchster Rang erreicht'}</p></div>
         <button type="button" class="system-rank" data-a="open-ranks" aria-label="Rangübersicht öffnen"><img src="${rankImg(ri.cur)}" alt=""><i aria-hidden="true">↗</i></button></div>
       <div class="xp-track" role="progressbar" aria-label="Fortschritt zum nächsten Rang" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ri.pct * 100)}"><div class="xp-fill" style="width:${(ri.pct * 100).toFixed(1)}%"></div></div>
@@ -1179,11 +1184,14 @@ function renderQuests() {
       <div class="system-stat"><span>${FLAME_SVG}</span><div><strong>${st.current}</strong><small>TAGE SERIE</small></div></div>
       <div class="system-stat"><span>✓</span><div><strong>${doneCount} / ${qs.length}</strong><small>HEUTE ERLEDIGT</small></div></div>
     </div>
+    <div class="section-heading"><h2>Wochenboss</h2><span class="mono">NEU JEDEN MONTAG</span></div>
+    ${bossCardHTML()}
     <div class="section-heading"><h2>Tägliche Quests</h2><span class="mono">NEU AB MITTERNACHT</span></div>
     <div class="quest-list">${daily.map(questHTML).join('')}</div>
     <div class="section-heading"><h2>Trainingsquests</h2><span class="mono">AUS DEINEN EINHEITEN</span></div>
     <div class="quest-list">${training.map(questHTML).join('')}</div>
     <p class="note">Tagesquests hakst du selbst ab, Trainingsquests werden aus deinen heute gespeicherten Einheiten berechnet. Jede Quest bringt pro Tag nur einmal XP und lässt sich am selben Tag rückgängig machen. Die Mengen steigen mit jedem Rang um 10 %. An höchstens einem Tag pro Woche kann eine Critical Quest erscheinen: doppelte Menge, vierfache XP.</p>
+    ${titlesHTML()}
     <div class="section-heading"><h2>Letzte XP</h2></div>
     <div class="card">${log.length ? `<div class="list">${log.map(([, e]) => `<div class="li"><span class="meta"><b>${esc(e.label || 'XP')}</b><span>${fmtDate(e.t)}</span></span><span class="end" style="color:var(--red)">+${fmtN(e.xp)} XP</span></div>`).join('')}</div>` : '<p class="small muted" style="margin:0">Noch keine XP gesammelt. Schließe deine erste Quest ab!</p>'}</div>`;
 }
@@ -1221,12 +1229,14 @@ function settingsHTML(onlyRest) {
       <div class="chips wrap">${presets.map(p => `<button class="chip" data-a="set-rest-abs" data-v="${p}" aria-pressed="${s.restDefault === p}">${fmtRest(p)}</button>`).join('')}</div>
       ${cur != null ? `<div class="small muted">Aktuelles Training: ${fmtRest(cur)} ${cur !== s.restDefault ? '<button class="linkbtn" data-a="apply-rest">Standard übernehmen</button>' : ''}</div>` : ''}
       <label class="check"><input type="checkbox" data-ch="set-autorest"${s.autoRest ? ' checked' : ''}> Timer nach jedem erledigten Satz automatisch starten</label>
-      <label class="check"><input type="checkbox" data-ch="set-sound"${s.sound ? ' checked' : ''}> Signalton am Ende der Pause</label></div>`;
+      <label class="check"><input type="checkbox" data-ch="set-sound"${s.sound ? ' checked' : ''}> Signalton am Ende der Pause</label>
+      <label class="check"><input type="checkbox" data-ch="set-awake"${s.keepAwake !== false ? ' checked' : ''}> Bildschirm während des Trainings anlassen</label></div>`;
   if (onlyRest) return rest;
   return `<label class="field"><span>Dein Name (für die Begrüßung, optional)</span><input class="input" data-in="set-name" value="${esc(s.name)}" maxlength="30" placeholder="Name"></label>
     ${rest}
     <div class="card flat stack"><h3>Daten</h3>
       <p class="small muted" style="margin:0">Alle Daten werden ausschließlich lokal in diesem Browser auf diesem Gerät gespeichert. Es gibt keine Cloud-Synchronisierung. Wenn du Browserdaten löschst, gehen sie verloren – sichere sie bei Bedarf als Datei.</p>
+      <p class="small" style="margin:0">Letzte Sicherung: <b>${s.lastBackup ? fmtDate(s.lastBackup) : 'noch keine'}</b> · Erinnerung alle ${BACKUP_DAYS} Tage. Speichere immer unter demselben Namen („${BACKUP_FILE}“) und ersetze die alte Datei.</p>
       <div class="btn-row"><button class="btn ghost small" data-a="export-data">Als Datei sichern</button><button class="btn ghost small" data-a="import-data">Datei importieren</button></div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <button class="btn danger small" data-a="reset-data">${ICON.trash} Alle Daten löschen</button></div>
@@ -1287,13 +1297,14 @@ const A = {
       s.done = true; save('active');
       if (S.settings.autoRest) { S.active.rest.endAt = null; S.active.rest.left = null; restStart(); }
     } else { s.done = false; save('active'); }
+    checkRecord(it);
     renderView();
   },
   'finish-workout': () => finishWorkout(),
   'confirm-finish': () => commitFinish(),
   'discard-workout': async () => {
     if (!(await confirmDialog('Das laufende Training wird gelöscht und nicht gespeichert. Das kann nicht rückgängig gemacht werden.', 'Verwerfen', true, 'Training verwerfen?'))) return;
-    S.active = null; save('active'); renderView(); toast('Training verworfen.');
+    dropActiveRecords(S.active.id); S.active = null; save('active'); renderView(); toast('Training verworfen.');
   },
   'save-active-as-template': () => {
     if (!S.active.items.length) { toast('Füge zuerst Übungen hinzu.'); return; }
@@ -1422,6 +1433,7 @@ const A = {
     const after = rankInfo(totalXP());
     if (after.idx > before) systemPop('RANK UP', `Du bist jetzt ${after.cur.name}. +${q.xp} XP`, true);
     else systemPop(q.isCritical ? 'CRITICAL CLEAR' : 'QUEST CLEAR', `${q.title} · +${q.xp} XP`);
+    setTimeout(checkTitles, 2000);
   },
   'quest-undo': (el) => {
     if (!el.dataset.k.startsWith(`q:${todayKey()}:`)) { toast('Nur heutige Quests können zurückgenommen werden.'); return; }
@@ -1435,20 +1447,27 @@ const A = {
   'export-data': () => {
     const data = { app: 'KAIZEN', version: 1, exportedAt: new Date().toISOString() };
     Object.keys(KEYS).filter(k => k !== 'ui').forEach(k => { data[k] = S[k]; });
-    const json = JSON.stringify(data, null, 2), fname = `kaizen-sicherung-${todayKey()}.json`;
+    const json = JSON.stringify(data, null, 2), fname = BACKUP_FILE;
     const download = () => {
       const blob = new Blob([json], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname;
       document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-      toast('Sicherungsdatei erstellt.');
+      toast('Sicherungsdatei erstellt.'); markBackup();
     };
     /* iPhone/iPad (auch als Home-Bildschirm-App): Teilen-Menü → „In Dateien sichern“ */
     let file = null;
     try { file = new File([json], fname, { type: 'application/json' }); } catch (e) { file = null; }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: 'KAIZEN-Sicherung' }).then(() => toast('Sicherung geteilt.')).catch((err) => { if (!err || err.name !== 'AbortError') download(); });
+      navigator.share({ files: [file], title: 'KAIZEN-Sicherung' }).then(() => { toast('Sicherung gespeichert.'); markBackup(); }).catch((err) => { if (!err || err.name !== 'AbortError') download(); });
     } else download();
   },
+  'apply-prog': (el) => applyProgression(el),
+  'backup-snooze': () => snoozeBackup(),
+  'boss-claim': () => claimBoss(),
+  'equip-title': (el) => equipTitle(el),
+  'open-calendar': () => openCalendar(),
+  'cal-day': (el) => calendarDay(el),
+  'cal-year': (el) => shiftCalYear(el),
   'import-data': () => { const f = $('#importFile'); f.value = ''; f.click(); },
   'reset-data': async () => {
     if (!(await confirmDialog('Alle Trainings, Vorlagen, eigenen Übungen, XP und Einstellungen auf diesem Gerät löschen? Dies kann nicht rückgängig gemacht werden.', 'Alles löschen', true, 'Alle Daten löschen?'))) return;
@@ -1496,6 +1515,7 @@ const CH = {
   'tpl-variant': (el) => { tplDraft.items[+el.dataset.i].variantId = el.value; },
   'ex-group': (el) => { exDraft.group = el.value; },
   'set-autorest': (el) => { S.settings.autoRest = el.checked; save('settings'); },
+  'set-awake': (el) => { S.settings.keepAwake = el.checked; save('settings'); syncWakeLock(); },
   'set-sound': (el) => { S.settings.sound = el.checked; save('settings'); if (el.checked) unlockAudio(); }
 };
 function updateSum() { const s = $('[data-live="sum"]'); if (s && S.active) s.innerHTML = workoutSumHTML(); }
@@ -1539,6 +1559,7 @@ async function importFile(file) {
 let lastDay = todayKey();
 function tick() {
   if (todayKey() !== lastDay) { lastDay = todayKey(); renderView(); }
+  syncWakeLock();
   if (!S.active) return;
   const dur = fmtDur((Date.now() - S.active.start) / 1000);
   $$('[data-live="dur"]').forEach(n => { n.textContent = dur; });
@@ -1631,8 +1652,12 @@ function init() {
   if (S.ui.progKey) UI.progKey = S.ui.progKey;
   const startTab = S.active ? 'train' : (['home', 'train', 'quests'].includes(S.ui.tab) ? S.ui.tab : 'home');
   if (S.active) UI.trainSeg = 'workout';
+  if (!S.settings.lastBackup && !S.settings.backupSince) { S.settings.backupSince = Date.now(); save('settings'); }
   setTab(startTab);
+  if (S.active) toast('Dein laufendes Training wurde wiederhergestellt.');
   setInterval(tick, 1000);
+  setupUpdates();
+  setTimeout(checkTitles, 1500);
   const hdr = () => document.documentElement.style.setProperty('--hdr-bg', window.scrollY > 8 ? '1' : '0');
   window.addEventListener('scroll', hdr, { passive: true }); hdr();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (UI.tab !== 'train' || UI.trainSeg !== 'workout') renderView(); } else if (S.active) save('active'); });
