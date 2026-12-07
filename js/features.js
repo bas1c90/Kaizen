@@ -132,12 +132,12 @@ function snoozeBackup() { S.settings.backupSnooze = Date.now() + 3 * 86400000; s
 const BOSS_XP = 150;
 const BOSSES = [
   { id: 'koloss', name: 'Eisenkoloss', kanji: '鉄', metric: 'volume', min: 8000, desc: t => `Bewege diese Woche insgesamt ${fmtN(t)} kg Volumen.` },
-  { id: 'oni', name: 'Oni der Tiefe', kanji: '鬼', metric: 'unter', min: 12, desc: t => `Erledige diese Woche ${t} Sätze mit Hauptfokus Unterkörper.` },
-  { id: 'drache', name: 'Sturmdrache', kanji: '龍', metric: 'ober', min: 16, desc: t => `Erledige diese Woche ${t} Sätze mit Hauptfokus Oberkörper.` },
+  { id: 'oni', name: 'Oni der Tiefe', kanji: '鬼', metric: 'unter', min: 12, max: 15, desc: t => `Erledige diese Woche ${t} Sätze mit Hauptfokus Unterkörper.` },
+  { id: 'drache', name: 'Sturmdrache', kanji: '龍', metric: 'ober', min: 12, max: 15, desc: t => `Erledige diese Woche ${t} Sätze mit Hauptfokus Oberkörper.` },
   { id: 'shogun', name: 'Schattenshogun', kanji: '影', metric: 'workouts', min: 3, desc: t => `Schließe diese Woche ${t} Trainings ab.` },
   { id: 'kraehe', name: 'Krähenkönig', kanji: '鴉', metric: 'sets', min: 40, desc: t => `Erledige diese Woche insgesamt ${t} Sätze.` },
-  { id: 'schlange', name: 'Jadeschlange', kanji: '蛇', metric: 'core', min: 8, desc: t => `Erledige diese Woche ${t} Sätze mit Hauptfokus Core.` },
-  { id: 'tengu', name: 'Bergtengu', kanji: '天', metric: 'arme', min: 12, desc: t => `Erledige diese Woche ${t} Sätze mit Hauptfokus Arme.` }
+  { id: 'schlange', name: 'Jadeschlange', kanji: '蛇', metric: 'core', min: 8, max: 15, desc: t => `Erledige diese Woche ${t} Sätze mit Hauptfokus Core.` },
+  { id: 'tengu', name: 'Bergtengu', kanji: '天', metric: 'arme', min: 12, max: 15, desc: t => `Erledige diese Woche ${t} Sätze mit Hauptfokus Arme.` }
 ];
 function weekMetric(from, to, metric) {
   let v = 0;
@@ -160,6 +160,7 @@ function bossState() {
   const avg = past.length ? past.reduce((a, b) => a + b, 0) / past.length : 0;
   let hp = Math.max(boss.min, avg * 1.1);
   hp = boss.metric === 'volume' ? Math.ceil(hp / 500) * 500 : Math.ceil(hp);
+  if (boss.max) hp = Math.min(hp, boss.max); /* Muskelgruppen-Bosse: höchstens 15 Sätze */
   const dmg = weekMetric(ws.getTime(), addDays(ws, 7).getTime(), boss.metric);
   const key = `boss:${wk}`;
   const daysLeft = Math.max(1, Math.round((addDays(ws, 7) - startOfDay(Date.now())) / 86400000));
