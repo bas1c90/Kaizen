@@ -47,7 +47,7 @@ function checkRecord(it) {
     const before = rankInfo(totalXP()).idx;
     addXP(lk, PR_XP, `Rekord: ${inf.name}`);
     const after = rankInfo(totalXP());
-    if (after.idx > before) systemPop('RANK UP', `Neuer Rekord – du bist jetzt ${after.cur.name}. +${PR_XP} XP`, true);
+    if (after.idx > before) rankUpScene(after.cur, `Neuer Rekord: ${inf.name} · +${PR_XP} XP`);
     else systemPop('NEW RECORD', `${inf.name} · ${fmtW(bestSet.w)} kg × ${bestSet.r} · +${PR_XP} XP`, true);
   } else if (S.game.ledger[lk]) removeXP(lk);
 }
@@ -186,7 +186,7 @@ function claimBoss() {
   const before = rankInfo(totalXP()).idx;
   addXP(b.key, BOSS_XP, `Wochenboss: ${b.boss.name}`); renderView();
   const after = rankInfo(totalXP());
-  if (after.idx > before) systemPop('RANK UP', `Du bist jetzt ${after.cur.name}. +${BOSS_XP} XP`, true);
+  if (after.idx > before) rankUpScene(after.cur, `Wochenboss ${b.boss.name} besiegt · +${BOSS_XP} XP`);
   else systemPop('BOSS BESIEGT', `${b.boss.name} · +${BOSS_XP} XP`, true);
   setTimeout(checkTitles, 2800);
 }
@@ -321,3 +321,81 @@ function calendarDay(el) {
   if (ids.length) openWorkout(ids[ids.length - 1]);
 }
 function shiftCalYear(el) { calYear += +el.dataset.v; const sh = findSheet('calendar'); if (sh) sh.set(yearCalendarHTML()); }
+
+/* =========================================================
+   Aufwärm-Notiz: erste Übung je Hauptmuskel im laufenden Training
+   ========================================================= */
+const WARMUP_PCT = 0.65;
+function warmupHTML(it, idx) {
+  if (!S.active) return '';
+  const prim = itemInfo(it.exId, it.variantId).primary;
+  if (!prim.length) return '';
+  const earlier = S.active.items.slice(0, idx).some(o => itemInfo(o.exId, o.variantId).primary.some(m => prim.includes(m)));
+  if (earlier) return '';
+  const maxW = sessionsFor(exKey(it.exId, it.variantId)).reduce((m, s) => Math.max(m, s.maxW), 0);
+  if (!(maxW > 0)) return '';
+  const step = progStep(it.exId);
+  const w = Math.round(maxW * WARMUP_PCT / step) * step;
+  if (!(w >= step)) return '';
+  return `<div class="warmup-note"><span aria-hidden="true">🔥</span> Mit <b>${fmtW(w)} kg</b> aufwärmen <span class="faint">· ca. 65 % deines Maximums (${fmtW(maxW)} kg)</span></div>`;
+}
+
+/* =========================================================
+   Rangaufstieg als Vollbild-Szene
+   ========================================================= */
+function rankUpScene(rank, sub) {
+  const old = $('#rankup'); if (old) old.remove();
+  const el = document.createElement('div');
+  el.id = 'rankup'; el.className = 'rankup'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Rangaufstieg: ${rank.name}`);
+  el.innerHTML = `<div class="ru-rays" aria-hidden="true"></div>
+    <div class="ru-in"><p class="ru-k">[ SYSTEM ] · RANGAUFSTIEG</p>
+      <img class="ru-img" src="${rankImg(rank)}" alt="">
+      <p class="ru-t">RANK UP</p><p class="ru-r">${esc(rank.name)}</p>
+      <p class="ru-s">${esc(sub)}</p><p class="ru-tap">Tippen zum Fortfahren</p></div>`;
+  const close = () => { el.classList.remove('show'); setTimeout(() => el.remove(), 350); };
+  el.addEventListener('click', close);
+  document.body.appendChild(el); void el.offsetWidth; el.classList.add('show');
+  try { if (S.settings.sound) { unlockAudio(); beep(); } } catch (e) { /* ohne Ton */ }
+  setTimeout(() => { if (el.isConnected) close(); }, 6000);
+}
+
+/* =========================================================
+   Persönliche Rekorde je Übungsvariante
+   ========================================================= */
+function recordsFor(key) {
+  const r = { maxW: null, maxR: null, best: null, vol: null, n: 0 };
+  sessionsFor(key).forEach(s => {
+    r.n++;
+    s.sets.forEach(x => {
+      if (x.w > 0 && (!r.maxW || x.w > r.maxW.w || (x.w === r.maxW.w && x.r > r.maxW.r))) r.maxW = { w: x.w, r: x.r, date: s.date };
+      if (!r.maxR || x.r > r.maxR.r || (x.r === r.maxR.r && x.w > r.maxR.w)) r.maxR = { w: x.w, r: x.r, date: s.date };
+    });
+    if (s.best > 0 && (!r.best || s.best > r.best.v)) r.best = { v: s.best, w: s.bestSet.w, r: s.bestSet.r, date: s.date };
+    if (s.vol > 0 && (!r.vol || s.vol > r.vol.v)) r.vol = { v: s.vol, date: s.date };
+  });
+  return r;
+}
+function recordsDetailHTML(key) {
+  const r = recordsFor(key); if (!r.n) return '';
+  const row = (k, v, sub) => `<div class="rec-row"><span class="rec-k">${k}</span><span class="rec-v">${v}</span><span class="rec-d">${sub}</span></div>`;
+  return `<div class="label">Deine Rekorde</div><div class="rec-box">
+    ${r.maxW ? row('Höchstes Gewicht', `${fmtW(r.maxW.w)} kg <small>× ${r.maxW.r}</small>`, fmtDateShort(r.maxW.date)) : ''}
+    ${r.maxR ? row('Meiste Wiederholungen', `${r.maxR.r} <small>${r.maxR.w > 0 ? `mit ${fmtW(r.maxR.w)} kg` : 'Wdh.'}</small>`, fmtDateShort(r.maxR.date)) : ''}
+    ${r.best ? row('Bestes gesch. 1RM', `${fmtW(r.best.v)} kg <small>${fmtW(r.best.w)} × ${r.best.r}</small>`, fmtDateShort(r.best.date)) : ''}
+    ${r.vol ? row('Meistes Volumen', fmtVol(r.vol.v), fmtDateShort(r.vol.date)) : ''}</div>`;
+}
+let recShowAll = false;
+function recordListHTML() {
+  const keys = trainedKeys(); if (!keys.length) return '';
+  const rows = keys.map(k => ({ k, r: recordsFor(k.key) })).sort((a, b) => a.k.label.localeCompare(b.k.label, 'de'));
+  const shown = recShowAll ? rows : rows.slice(0, 8);
+  const li = shown.map(({ k, r }) => {
+    const [exId, vid] = k.key.split('|');
+    const main = r.maxW ? `${fmtW(r.maxW.w)} kg × ${r.maxW.r}` : r.maxR ? `${r.maxR.r} Wdh.` : '–';
+    const sub = r.best ? `1RM ${fmtW(r.best.v)} kg` : `${r.n} ${r.n === 1 ? 'Einheit' : 'Einheiten'}`;
+    return `<button type="button" class="li rec-li" data-a="open-exercise" data-id="${esc(exId)}" data-vid="${esc(vid)}"><span class="meta"><b>${esc(k.label)}</b><span>${r.maxW ? fmtDateShort(r.maxW.date) : ''}</span></span><span class="end"><b>${main}</b><small>${sub}</small></span></button>`;
+  }).join('');
+  return `<div class="card-h"><h2>Rekordliste</h2><span class="mono tiny muted">${rows.length} ${rows.length === 1 ? "VARIANTE" : "VARIANTEN"}</span></div>
+    <div class="rec-list">${li}</div>
+    ${rows.length > 8 ? `<button class="linkbtn" data-a="rec-all" style="margin-top:8px">${recShowAll ? 'Weniger anzeigen' : `Alle ${rows.length} anzeigen`}</button>` : ''}`;
+}

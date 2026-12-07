@@ -607,7 +607,7 @@ function renderHome() {
   const now = new Date();
   const tabs = [['start', 'Start'], ['progress', 'Fortschritt'], ['history', 'Verlauf']];
   let content = '';
-  if (UI.homeTab === 'progress') content = `<div class="card" id="progressCard">${progressHTML()}</div><div class="card" id="muscleCard">${muscleCardHTML()}</div>`;
+  if (UI.homeTab === 'progress') content = `<div class="card" id="progressCard">${progressHTML()}</div>${trainedKeys().length ? `<div class="card" id="recordCard">${recordListHTML()}</div>` : ''}<div class="card" id="muscleCard">${muscleCardHTML()}</div>`;
   else if (UI.homeTab === 'history') content = historyHTML();
   else content = homeStartHTML();
   v.innerHTML = `<div class="head hero"><p class="eyebrow">${now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
@@ -802,6 +802,7 @@ function exerciseCardHTML(it, idx, total) {
       <button class="mini-btn danger" data-a="item-remove" data-uid="${it.uid}" aria-label="Übung entfernen">${ICON.trash}</button></div>
     <div class="tags" style="margin-top:8px">${inf.primary.map(m => `<span class="tag p">${MUSCLES[m]}</span>`).join('')}${inf.secondary.map(m => `<span class="tag s">${MUSCLES[m]}</span>`).join('')}</div>
     <div class="prev-hint">${esc(prevHint)}</div>
+    ${warmupHTML(it, idx)}
     ${progressionTipHTML(it, prev)}
     <table class="sets"><colgroup><col class="c-n"><col class="c-prev"><col><col><col class="c-ok"></colgroup>
       <thead><tr><th>Satz</th><th>Vorwert</th><th>kg</th><th>Wdh.</th><th><span class="sr-only">Erledigt</span>✓</th></tr></thead>
@@ -1087,6 +1088,7 @@ function exDetailHTML() {
     <div class="label">Dein Fortschritt mit dieser Variante</div>
     ${ses.length ? `<div class="kv"><div><span>Einheiten</span><b>${ses.length}</b></div><div><span>Bestes gesch. 1RM</span><b>${best ? fmtW(best) + ' kg' : '–'}</b></div><div><span>Zuletzt</span><b>${fmtDateShort(last.date)}</b></div><div><span>Letzte Sätze</span><b class="small">${last.sets.map(s => `${fmtW(s.w)}×${s.r}`).join(', ')}</b></div></div>
       ${ses.length > 1 && best ? lineChart(ses.slice(-15).map(s => ({ date: s.date, y: s.best })), { unit: 'kg', label: 'Verlauf geschätztes 1RM' }) : ''}` : '<p class="small muted" style="margin:0">Noch nicht protokolliert. Der Fortschritt wird je Variante getrennt erfasst.</p>'}
+    ${recordsDetailHTML(exKey(ex.id, v.id))}
     <p class="note">Muskelzuordnung und Hinweise sind vereinfachte, allgemeine Angaben. Die tatsächliche Beanspruchung hängt u. a. von Technik, Anatomie und Ausführung ab.</p>
     <div class="btn-row"><button class="btn ghost small" data-a="edit-exercise">${ICON.edit} Bearbeiten</button>
       ${ex.custom ? `<button class="btn danger small" data-a="delete-exercise">${ICON.trash} Löschen</button>` : hidden ? `<button class="btn ghost small" data-a="unhide-exercise">${ICON.eye} Einblenden</button>` : `<button class="btn ghost small" data-a="hide-exercise">${ICON.eyeOff} Ausblenden</button>`}</div>`;
@@ -1431,7 +1433,7 @@ const A = {
     const before = rankInfo(totalXP()).idx;
     addXP(q.key, q.xp, `${q.isCritical ? 'Critical Quest' : 'Quest'}: ${q.title}`); updateStreak(); renderView();
     const after = rankInfo(totalXP());
-    if (after.idx > before) systemPop('RANK UP', `Du bist jetzt ${after.cur.name}. +${q.xp} XP`, true);
+    if (after.idx > before) rankUpScene(after.cur, `${q.title} · +${q.xp} XP`);
     else systemPop(q.isCritical ? 'CRITICAL CLEAR' : 'QUEST CLEAR', `${q.title} · +${q.xp} XP`);
     setTimeout(checkTitles, 2000);
   },
@@ -1468,6 +1470,7 @@ const A = {
   'open-calendar': () => openCalendar(),
   'cal-day': (el) => calendarDay(el),
   'cal-year': (el) => shiftCalYear(el),
+  'rec-all': () => { recShowAll = !recShowAll; const c = $('#recordCard'); if (c) c.innerHTML = recordListHTML(); },
   'import-data': () => { const f = $('#importFile'); f.value = ''; f.click(); },
   'reset-data': async () => {
     if (!(await confirmDialog('Alle Trainings, Vorlagen, eigenen Übungen, XP und Einstellungen auf diesem Gerät löschen? Dies kann nicht rückgängig gemacht werden.', 'Alles löschen', true, 'Alle Daten löschen?'))) return;
