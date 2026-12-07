@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KAIZEN — 1% better everyday</title>
+  <meta name="description" content="Dein persönliches Trainingslogbuch mit Übungen, Fortschritt und täglichen Quests. Alle Daten bleiben lokal auf deinem Gerät.">
+  <meta name="theme-color" content="#07081a">
+  <meta name="color-scheme" content="dark">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KAIZEN">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/kaizen-icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/kaizen-icon-180.png">
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+
+  <header class="topbar" id="topbar">
+    <a class="wordmark" href="#" data-tab="home" aria-label="KAIZEN – zur Übersicht"><span class="wm" aria-hidden="true">KA<img class="wm-blade" src="assets/kaizen-katana.svg" alt="" width="12" height="64">ZEN</span></a>
+    <div class="top-actions">
+      <button class="icon-btn" type="button" data-a="open-settings" aria-label="Einstellungen öffnen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      </button>
+      <button class="rank-shortcut" id="rankShortcut" type="button" data-a="open-ranks" aria-label="Rangübersicht öffnen">
+        <img id="topRankImg" src="assets/rank-e.png" alt="" width="40" height="40">
+        <span><strong id="topRankName">E-RANG</strong><small id="topRankXp">0 XP</small></span>
+        <i class="xpline" id="topXpLine" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="view-home" class="view" aria-labelledby="tab-home"></section>
+    <section id="view-train" class="view" aria-labelledby="tab-train" hidden></section>
+    <section id="view-quests" class="view" aria-labelledby="tab-quests" hidden></section>
+  </main>
+
+  <div id="restbar" class="restbar" hidden></div>
+
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <button type="button" class="tab" id="tab-home" data-tab="home" aria-current="page"><span class="tab-art tab-art-overview" aria-hidden="true"></span><span>Übersicht</span></button>
+    <button type="button" class="tab" id="tab-train" data-tab="train"><span class="tab-art tab-art-training" aria-hidden="true"></span><span>Training</span></button>
+    <button type="button" class="tab" id="tab-quests" data-tab="quests"><span class="tab-art tab-art-quests" aria-hidden="true"></span><span>Quests</span></button>
+  </nav>
+
+  <div id="sheets"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/muscles.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
