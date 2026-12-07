@@ -173,7 +173,7 @@ function bossCardHTML() {
     : b.defeated ? '<button class="quest-action claim" data-a="boss-claim">Boss besiegt – XP abholen</button>'
       : '<span class="boss-hint">Schaden machst du mit gespeicherten Trainings</span>';
   return `<section class="boss-card${b.defeated ? ' down' : ''}">
-    <div class="boss-top"><span class="boss-icon" aria-hidden="true"><img src="assets/bosses/${b.boss.id}.svg" alt=""></span>
+    <div class="boss-top"><span class="boss-icon" aria-hidden="true"><img src="assets/bosses/${b.boss.id}.webp" alt=""></span>
       <div class="grow"><p class="boss-k">WOCHENBOSS · NOCH ${b.daysLeft} ${b.daysLeft === 1 ? 'TAG' : 'TAGE'}</p><h3>${esc(b.boss.name)}</h3><p class="boss-d">${esc(b.boss.desc(b.hp))}</p></div>
       <div class="quest-reward">+${BOSS_XP} XP</div></div>
     <div class="boss-hp" role="progressbar" aria-label="Lebenspunkte ${esc(b.boss.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct * 100)}"><div class="boss-hp-fill" style="width:${(pct * 100).toFixed(1)}%"></div></div>

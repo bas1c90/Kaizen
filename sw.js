@@ -1,5 +1,5 @@
 /* KAIZEN – Service Worker: App-Dateien für die Offline-Nutzung zwischenspeichern */
-const CACHE = 'kaizen-v8';
+const CACHE = 'kaizen-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -31,13 +31,13 @@ const ASSETS = [
   './assets/rank-ss.png',
   './assets/rank-sss.png',
   './assets/torii-cobalt.png',
-  './assets/bosses/koloss.svg',
-  './assets/bosses/oni.svg',
-  './assets/bosses/drache.svg',
-  './assets/bosses/shogun.svg',
-  './assets/bosses/kraehe.svg',
-  './assets/bosses/schlange.svg',
-  './assets/bosses/tengu.svg',
+  './assets/bosses/koloss.webp',
+  './assets/bosses/oni.webp',
+  './assets/bosses/drache.webp',
+  './assets/bosses/shogun.webp',
+  './assets/bosses/kraehe.webp',
+  './assets/bosses/schlange.webp',
+  './assets/bosses/tengu.webp',
   './assets/muscles/arm-biceps.webp',
   './assets/muscles/arm-forearms.webp',
   './assets/muscles/arm-front-shoulder.webp',
