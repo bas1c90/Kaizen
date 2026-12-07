@@ -448,15 +448,15 @@ button.mtile { font: inherit; cursor: pointer; }
 .system-stat strong { display: block; font: 700 24px/1.1 var(--num); }
 .system-stat small { display: block; font: 600 11px var(--font); letter-spacing: .03em; color: var(--muted); margin-top: 2px; }
 .quest-list { display: flex; flex-direction: column; gap: 10px; }
-.quest-card { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 4px 12px; padding: 16px; background: var(--panel); border: .5px solid var(--line); border-radius: var(--radius); position: relative; }
+.quest-card { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 4px 12px; padding: 16px; background: var(--panel); border: .5px solid var(--line); border-radius: var(--radius); position: relative; }
 .quest-card.completed { background: linear-gradient(120deg, rgba(47, 200, 255, .07), var(--panel) 70%); }
 .quest-card.completed h3 { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--cyan); text-decoration-thickness: 1.5px; }
 .quest-card.critical { border: 1px solid rgba(255, 61, 139, .55); background: radial-gradient(110% 90% at 100% 0%, rgba(255, 61, 139, .14), transparent 60%), var(--panel); }
 .quest-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; align-self: start; background: var(--bg-2); border: 0; }
-.quest-figure { display: block; width: 40px; height: 40px; background-image: url('../assets/quest-icons-red-sheet.png'); background-size: 300% 200%; background-repeat: no-repeat; mix-blend-mode: lighten; filter: hue-rotate(-24deg) saturate(1.4) brightness(1.25); }
-.qf-pushups { background-position: 0% 0%; } .qf-pullups { background-position: 50% 0%; } .qf-squats { background-position: 100% 0%; }
-.qf-situps { background-position: 0% 100%; } .qf-run { background-position: 50% 100%; } .qf-bike { background-position: 100% 100%; }
-.quest-icon.sv { background: var(--cyan-soft); }
+.quest-icon.sv { background: var(--cyan-soft); justify-self: center; }
+.quest-icon.pic { width: 60px; height: 60px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 14px rgba(255, 61, 139, .2); }
+.quest-icon.pic img { width: 100%; height: 100%; object-fit: cover; }
+.quest-card.completed .quest-icon.pic img { filter: grayscale(.7) brightness(.8); }
 .quest-icon.sv svg { width: 22px; height: 22px; fill: none; stroke: var(--cyan); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .quest-copy { min-width: 0; }
 .quest-type { font: 600 11px var(--font); letter-spacing: .04em; color: var(--cyan); }

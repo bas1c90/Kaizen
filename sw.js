@@ -1,5 +1,5 @@
 /* KAIZEN – Service Worker: App-Dateien für die Offline-Nutzung zwischenspeichern */
-const CACHE = 'kaizen-v9';
+const CACHE = 'kaizen-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,12 @@ const ASSETS = [
   './assets/kaizen-katana.svg',
   './assets/nav-katana-cobalt.png',
   './assets/nav-quests-contour-cobalt.png',
-  './assets/quest-icons-red-sheet.png',
+  './assets/quests/pushups.webp',
+  './assets/quests/pullups.webp',
+  './assets/quests/squats.webp',
+  './assets/quests/situps.webp',
+  './assets/quests/run.webp',
+  './assets/quests/bike.webp',
   './assets/rank-a.png',
   './assets/rank-b.png',
   './assets/rank-c.png',
