@@ -1165,7 +1165,8 @@ function pickerHTML() {
    ========================================================= */
 const FLAME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2fc8ff" d="M13.1 2.1c.7 3.5-1.2 5.2-2.9 7.1-.5-1.1-.7-2.3-.5-3.5C7.1 8.3 5.5 10.9 5.5 14a6.5 6.5 0 0 0 13 0c0-3.3-1.7-5.5-3.7-8.1.1 2.3-.7 3.5-1.8 4.5.2-2.7.8-5.2.1-8.3Z"/><path fill="#ff3d8b" d="M13.4 11.1c.2 1.7-.5 2.8-1.5 3.8-.6-.5-.9-1.1-1-1.9-1.2 1.1-1.8 2.2-1.8 3.5a2.9 2.9 0 0 0 5.8 0c0-1.7-.7-3.1-1.5-5.4Z"/><path fill="#b8f4ff" d="M7.1 12.8c-.7 1.6-.5 3.2.4 4.4.3-1.8 1-2.8 2-3.8-.8.1-1.6-.1-2.4-.6Z"/></svg>';
 function questHTML(q) {
-  const icon = q.kind === 'daily' ? `<div class="quest-icon pic"><img src="assets/quests/${q.icon}.webp" alt="" loading="lazy" decoding="async"></div>` : `<div class="quest-icon sv">${ICON[q.icon] || ICON.target}</div>`;
+  const pic = q.kind === 'daily' ? q.icon : 't-' + q.id.replace(/^t_/, '');
+  const icon = `<div class="quest-icon pic"><img src="assets/quests/${pic}.webp" alt="" loading="lazy" decoding="async"></div>`;
   const type = q.kind === 'daily' ? (q.isCritical ? 'CRITICAL QUEST' : 'TAGESQUEST') : 'TRAININGSQUEST';
   let progress = '';
   if (!q.manual) {

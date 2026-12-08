@@ -1,5 +1,5 @@
 /* KAIZEN – Service Worker: App-Dateien für die Offline-Nutzung zwischenspeichern */
-const CACHE = 'kaizen-v14';
+const CACHE = 'kaizen-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -23,6 +23,13 @@ const ASSETS = [
   './assets/quests/situps.webp',
   './assets/quests/run.webp',
   './assets/quests/bike.webp',
+  './assets/quests/t-train.webp',
+  './assets/quests/t-sets.webp',
+  './assets/quests/t-volume.webp',
+  './assets/quests/t-variety.webp',
+  './assets/quests/t-focus.webp',
+  './assets/quests/t-pr.webp',
+  './assets/quests/t-long.webp',
   './assets/rank-a.png',
   './assets/rank-b.png',
   './assets/rank-c.png',
