@@ -688,3 +688,8 @@ button.hm, button.mc { cursor: pointer; }
 .rankup.show .ru-s, .rankup.show .ru-tap { animation: ruFade .5s ease 1.2s forwards; }
 @keyframes ruFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ru-rays { animation: none; } .rankup.show .ru-img, .rankup.show .ru-t, .rankup.show .ru-r, .rankup.show .ru-s, .rankup.show .ru-tap { animation-duration: .01s; animation-delay: 0s; } }
+
+/* Bibliothek: erst Muskelgruppe wählen */
+.grp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.grp-tile .mtile-art { height: 84px; }
+.grp-tile:active { transform: scale(.97); }

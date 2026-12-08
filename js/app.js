@@ -470,7 +470,7 @@ function promptDialog(title, label, value, okLabel) {
    ========================================================= */
 const UI = {
   tab: 'home', homeTab: 'start', trainSeg: 'plans',
-  libQuery: '', libGroup: 'Alle', libEquip: 'Alle', libSort: 'name', libShowHidden: false,
+  libQuery: '', libGroup: '', libEquip: 'Alle', libSort: 'name', libShowHidden: false,
   mapView: 'front', mapFilter: 'alle', mapRange: 30, mapSel: null, progKey: null
 };
 function persistUI() { S.ui = { tab: UI.tab, homeTab: UI.homeTab, trainSeg: UI.trainSeg, mapView: UI.mapView, mapFilter: UI.mapFilter, mapRange: UI.mapRange, progKey: UI.progKey }; save('ui'); }
@@ -1036,8 +1036,21 @@ function libraryControlsHTML(prefix) {
   return `<div class="search">${ICON.search}<input class="input" type="search" data-in="${prefix}-q" value="${esc(prefix === 'lib' ? UI.libQuery : pickerState.q)}" placeholder="Übung, Variante oder Muskel suchen" aria-label="Übungen durchsuchen"></div>
     <div class="chips" role="group" aria-label="Nach Muskelgruppe filtern">${['Alle', ...GROUPS].map(g => `<button class="chip" data-a="${prefix}-group" data-v="${g}" aria-pressed="${(prefix === 'lib' ? UI.libGroup : pickerState.group) === g}">${g}</button>`).join('')}</div>`;
 }
-function libraryHTML() {
+const GROUP_ART = { 'Rücken': 'torso-lats', 'Brust': 'torso-chest', 'Schultern': 'torso-shoulders', 'Beine': 'lower-quads', 'Arme': 'arm-biceps', 'Core': 'torso-abs' };
+const libPicked = () => !!(UI.libGroup || UI.libQuery.trim());
+function libGroupPickerHTML() {
+  const all = allExercises(UI.libShowHidden);
+  return `<div class="card-h"><h2>Muskelgruppe wählen</h2><span class="small muted">${all.length} Übungen</span></div>
+    <div class="grp-grid">${GROUPS.map(g => `<button class="mtile grp-tile" data-a="lib-group" data-v="${g}"><span class="mtile-art"><img src="assets/muscles/${GROUP_ART[g]}.webp" alt="" loading="lazy" decoding="async"></span><span class="mtile-name">${g}</span><span class="mtile-val">${all.filter(e => e.group === g).length} Übungen</span></button>`).join('')}</div>
+    <button class="btn ghost block" data-a="lib-group" data-v="Alle" style="margin-top:10px">Alle Übungen anzeigen</button>`;
+}
+function libListCardHTML() {
+  if (!libPicked()) return libGroupPickerHTML();
   const list = filteredLibrary();
+  return `<div class="card-h"><h2>${UI.libGroup && UI.libGroup !== 'Alle' ? esc(UI.libGroup) : 'Übungen'}</h2><span class="small muted">${list.length} Treffer</span></div>
+    ${list.length ? `<div class="list" id="libList">${list.map(e => exLi(e, 'open-exercise')).join('')}</div>` : emptyState('Keine Treffer', 'Passe Suche oder Filter an.')}`;
+}
+function libraryHTML() {
   const hiddenCount = S.hiddenEx.length;
   return `<div class="card stack">
       ${libraryControlsHTML('lib')}
@@ -1048,15 +1061,13 @@ function libraryHTML() {
       ${hiddenCount ? `<label class="check"><input type="checkbox" data-ch="lib-hidden"${UI.libShowHidden ? ' checked' : ''}> Ausgeblendete Übungen anzeigen (${hiddenCount})</label>` : ''}
     </div>
     <button class="btn primary block" data-a="new-exercise">${ICON.plus} Eigene Übung erstellen</button>
-    <div class="card"><div class="card-h"><h2>Übungen</h2><span class="small muted">${list.length} Treffer</span></div>
-      ${list.length ? `<div class="list" id="libList">${list.map(e => exLi(e, 'open-exercise')).join('')}</div>` : emptyState('Keine Treffer', 'Passe Suche oder Filter an.')}</div>
+    <div class="card" id="libCard">${libListCardHTML()}</div>
     <p class="note">Die Hinweise sind allgemeine Coaching-Tipps und ersetzen keine individuelle Beratung durch Trainer:innen, Ärzt:innen oder Physiotherapeut:innen. Bei Schmerzen die Übung abbrechen.</p>`;
 }
 function updateLibraryList() {
-  const list = filteredLibrary(); const host = $('#view-train');
-  const card = $('#libList', host) ? $('#libList', host).closest('.card') : $$('.card', host)[1];
+  const card = $('#libCard');
   if (!card) return renderView();
-  card.innerHTML = `<div class="card-h"><h2>Übungen</h2><span class="small muted">${list.length} Treffer</span></div>${list.length ? `<div class="list" id="libList">${list.map(e => exLi(e, 'open-exercise')).join('')}</div>` : emptyState('Keine Treffer', 'Passe Suche oder Filter an.')}`;
+  card.innerHTML = libListCardHTML();
 }
 
 /* Übungsdetails */
@@ -1098,7 +1109,7 @@ function exDetailHTML() {
 let exDraft = null;
 function openExerciseEditor(ex) {
   exDraft = ex ? deep({ id: ex.id, name: ex.name, group: ex.group, equipment: ex.equipment, tips: ex.tips, variants: ex.variants, custom: !!ex.custom, builtin: !!ex.builtin, modified: !!ex.modified })
-    : { id: 'c_' + uid(), name: '', group: 'Brust', equipment: 'Kurzhanteln', tips: '', variants: [{ id: 'v_' + uid(), name: 'Standard', primary: [], secondary: [], hint: '', muscles: '' }], custom: true, isNew: true };
+    : { id: 'c_' + uid(), name: '', group: 'Brust', equipment: 'Kurzhanteln', tips: '', variants: [{ id: 'v_' + uid(), name: 'Standard', primary: [], secondary: [], hint: '', muscles: '', addActive: !!S.active }], custom: true, isNew: true };
   openSheet({
     id: 'ex-edit', title: exDraft.isNew ? 'Eigene Übung' : 'Übung bearbeiten', body: exEditorHTML(),
     footer: `<button class="btn ghost" data-a="sheet-close">Abbrechen</button><button class="btn primary" data-a="ex-save">Speichern</button>`
@@ -1123,6 +1134,8 @@ function exEditorHTML() {
     <div class="stack">${vars}</div>
     <button class="btn ghost block" data-a="ex-var-add">${ICON.plus} Variante hinzufügen</button>
     ${d.builtin && d.modified ? '<button class="btn danger block" data-a="ex-reset">Auf Standard zurücksetzen</button>' : ''}
+    ${S.active ? `<div class="label">Zum laufenden Training hinzufügen</div>
+    <div class="stack">${d.variants.map((v, i) => `<label class="check"><input type="checkbox" data-ch="ex-var-add-active" data-i="${i}"${v.addActive ? ' checked' : ''}> ${esc(v.name.trim() || 'Variante ' + (i + 1))}</label>`).join('')}</div>` : ''}
     <p class="note">Bereits gespeicherte Trainings behalten ihre damaligen Namen und Muskelzuordnungen.</p>`;
 }
 
@@ -1361,7 +1374,7 @@ const A = {
   },
 
   /* Bibliothek */
-  'lib-group': (el) => { UI.libGroup = el.dataset.v; $$('[data-a="lib-group"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === UI.libGroup)); updateLibraryList(); },
+  'lib-group': (el) => { const v = el.dataset.v; UI.libGroup = UI.libGroup === v && el.classList.contains('chip') ? '' : v; $$('[data-a="lib-group"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === UI.libGroup)); updateLibraryList(); },
   'new-exercise': () => openExerciseEditor(null),
   'open-exercise': (el) => openExercise(el.dataset.id, el.dataset.vid),
   'detail-variant': (el) => { detailState.vid = el.dataset.v; findSheet('ex-detail').set(exDetailHTML()); },
@@ -1380,7 +1393,7 @@ const A = {
     S.customEx = S.customEx.filter(e => e.id !== ex.id); save('customEx');
     closeSheet(findSheet('ex-detail')); renderView(); toast('Übung gelöscht.');
   },
-  'ex-var-add': () => { exDraft.variants.push({ id: 'v_' + uid(), name: '', primary: [], secondary: [], hint: '', muscles: '' }); refreshEx(); },
+  'ex-var-add': () => { exDraft.variants.push({ id: 'v_' + uid(), name: '', primary: [], secondary: [], hint: '', muscles: '', addActive: !!S.active }); refreshEx(); },
   'ex-var-remove': (el) => { if (exDraft.variants.length > 1) { exDraft.variants.splice(+el.dataset.i, 1); refreshEx(); } },
   'ex-var-muscle': (el) => {
     const v = exDraft.variants[+el.dataset.i]; const m = el.dataset.m;
@@ -1411,6 +1424,14 @@ const A = {
       save('customEx');
     }
     closeSheet(findSheet('ex-edit'));
+    const toAdd = S.active ? d.variants.filter(v => v.addActive && getEx(d.id).variants.some(x => x.id === v.id)) : [];
+    if (toAdd.length) {
+      toAdd.forEach(v => addItemToActive(d.id, v.id));
+      const ds0 = findSheet('ex-detail'); if (ds0) closeSheet(ds0);
+      UI.trainSeg = 'workout'; setTab('train');
+      toast(toAdd.length === 1 ? 'Gespeichert und zum Training hinzugefügt.' : `Gespeichert, ${toAdd.length} Varianten zum Training hinzugefügt.`);
+      return;
+    }
     const ds = findSheet('ex-detail');
     if (ds) { detailState.vid = getVariant(getEx(d.id), detailState.vid).id; ds.setTitle(getEx(d.id).name); ds.set(exDetailHTML()); }
     else if (d.isNew) openExercise(d.id);
@@ -1514,6 +1535,7 @@ const CH = {
   'item-variant': (el) => { const it = findItem(el.dataset.uid); it.variantId = el.value; save('active'); renderView(); },
   'lib-equip': (el) => { UI.libEquip = el.value; updateLibraryList(); },
   'lib-sort': (el) => { UI.libSort = el.value; updateLibraryList(); },
+  'ex-var-add-active': (el) => { const v = exDraft && exDraft.variants[+el.dataset.i]; if (v) v.addActive = el.checked; },
   'lib-hidden': (el) => { UI.libShowHidden = el.checked; updateLibraryList(); },
   'tpl-variant': (el) => { tplDraft.items[+el.dataset.i].variantId = el.value; },
   'ex-group': (el) => { exDraft.group = el.value; },
