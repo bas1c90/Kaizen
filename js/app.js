@@ -750,7 +750,7 @@ function plansHTML() {
   const recent = S.workouts.slice(0, 3).map(workoutLi).join('');
   return `<p class="page-intro" style="margin:-4px 2px 0">Wähle eine Vorlage oder starte frei.</p>
     ${S.active ? `<section class="resume-card"><p class="eyebrow"><span class="live-dot"></span>Aktives Training</p><h2 class="resume-title">${esc(S.active.name)}</h2><p class="resume-sub">Läuft seit <span data-live="dur">${fmtDur((Date.now() - S.active.start) / 1000)}</span></p><div class="resume-bottom"><button class="btn primary" data-a="goto-workout">Training fortsetzen →</button></div></section>`
-      : `<section class="card plan-card"><p class="eyebrow">Dein Training</p><h2>1% better.</h2><p>Protokolliere Gewicht, Wiederholungen und persönliche Bestleistungen.</p><button class="btn primary" data-a="start-free">${ICON.plus} Freies Training starten</button></section>`}
+      : `<section class="card plan-card"><p class="eyebrow">Dein Training</p><h2>1% better.</h2><p>Protokolliere Gewicht, Wiederholungen und persönliche Bestleistungen.</p><button class="btn primary" data-a="start-free">${ICON.play} Training starten</button></section>`}
     ${templatesHTML()}
     <div class="section-heading"><h2>Letzte Einheiten</h2>${S.workouts.length > 3 ? '<button class="linkbtn" data-a="goto-history">Alle</button>' : ''}</div>
     <div class="card">${recent ? `<div class="list">${recent}</div>` : '<p class="center muted" style="margin:10px 0">Deine abgeschlossenen Einheiten erscheinen hier.</p>'}</div>`;
@@ -1270,7 +1270,14 @@ const A = {
   'goto-plans': () => { UI.trainSeg = 'plans'; setTab('train'); },
   'home-tab': (el) => { UI.homeTab = el.dataset.v; renderView(); persistUI(); },
   'goto-quests': () => { while (sheetStack.length) closeSheet(); setTab('quests'); },
-  'start-free': () => startWorkout(null),
+  'start-free': () => openStartChooser(),
+  'split-pick': (el) => splitPick(el.dataset.v),
+  'split-back': () => splitBack(),
+  'split-opt': (el) => splitOpt(el.dataset.k, el.dataset.v),
+  'split-extra': (el) => splitExtra(el.dataset.v),
+  'split-swap': (el) => splitSwap(+el.dataset.i),
+  'split-go': () => splitGo(),
+  'split-empty': () => splitEmpty(),
   'pick-template': () => { UI.trainSeg = 'plans'; setTab('train'); },
   'start-template': (el) => { const t = getTpl(el.dataset.id); if (t) startWorkout(t); },
   'open-workout': (el) => openWorkout(el.dataset.id),
