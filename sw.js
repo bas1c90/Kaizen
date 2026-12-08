@@ -1,5 +1,5 @@
 /* KAIZEN – Service Worker: App-Dateien für die Offline-Nutzung zwischenspeichern */
-const CACHE = 'kaizen-v13';
+const CACHE = 'kaizen-v14';
 const ASSETS = [
   './',
   './index.html',

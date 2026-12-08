@@ -1276,6 +1276,7 @@ const A = {
   'split-opt': (el) => splitOpt(el.dataset.k, el.dataset.v),
   'split-extra': (el) => splitExtra(el.dataset.v),
   'split-swap': (el) => splitSwap(+el.dataset.i),
+  'split-reroll': () => splitReroll(),
   'split-go': () => splitGo(),
   'split-empty': () => splitEmpty(),
   'pick-template': () => { UI.trainSeg = 'plans'; setTab('train'); },

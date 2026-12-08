@@ -1,5 +1,5 @@
-/* KAIZEN – Trainingsauswahl beim Start: Push / Pull / Legs / Oberkörper mit automatisch
-   zusammengestellten Übungen (bevorzugt die, die du am häufigsten machst). */
+/* KAIZEN – Trainingsauswahl beim Start: Push / Pull / Legs / Oberkörper mit zufällig
+   zusammengestellten Übungen und Varianten (je Kategorie, ohne Doppelungen). */
 'use strict';
 
 /* ---------- Einordnung der Übungen in Kategorien ---------- */
@@ -126,17 +126,35 @@ function splitSlots(o) {
   return s;
 }
 
+/* Zufällige, aber stabile Reihenfolge je Kategorie (bis „Neu mischen“) */
+function splitShuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function splitRandomCands(slot) {
+  const list = allExercises(false).filter(SPLIT_MATCH[slot]);
+  if (!splitSt.order[slot]) splitSt.order[slot] = splitShuffle(list.map(e => e.id));
+  const ord = splitSt.order[slot];
+  list.forEach(e => { if (!ord.includes(e.id)) ord.push(e.id); });
+  const pos = new Map(ord.map((id, i) => [id, i]));
+  return list.sort((a, b) => pos.get(a.id) - pos.get(b.id));
+}
+function splitRandomVariant(e) {
+  const vs = e.variants;
+  if (!splitSt.vars[e.id] || !vs.some(v => v.id === splitSt.vars[e.id])) splitSt.vars[e.id] = vs[Math.floor(Math.random() * vs.length)].id;
+  return splitSt.vars[e.id];
+}
 function splitBuild() {
-  const usage = splitUsage();
   const used = new Set();
   const slots = splitSlots(splitSt);
   splitSt.picks = slots.map((slot, i) => {
-    const cands = splitCandidates(slot, usage).filter(e => !used.has(e.id));
+    const cands = splitRandomCands(slot).filter(e => !used.has(e.id));
     const shift = (splitSt.shift[i] || 0) % Math.max(1, cands.length);
     const e = cands[shift];
     if (!e) return { slot, ex: null };
     used.add(e.id);
-    return { slot, ex: e, vid: splitVariant(e, usage) };
+    return { slot, ex: e, vid: splitRandomVariant(e) };
   });
 }
 
@@ -168,7 +186,7 @@ function splitConfigHTML() {
         <button class="mini-btn" data-a="split-swap" data-i="${i}" aria-label="Andere Übung für ${SPLIT_LABEL[p.slot]}">↻</button></div>`
     : `<div class="li split-li"><span class="meta"><span class="split-slot">${SPLIT_LABEL[p.slot]}</span><span>Keine passende Übung in der Bibliothek</span></span></div>`).join('');
   return `<div class="stack">${opts}</div>
-    <div class="label" style="margin-top:14px">Deine Übungen <span class="faint">(↻ tauscht aus)</span></div>
+    <div class="row" style="margin-top:14px;align-items:center"><div class="label grow" style="margin:0">Deine Übungen <span class="faint">(↻ tauscht aus)</span></div><button class="btn small ghost" data-a="split-reroll">🎲 Neu mischen</button></div>
     <div class="list">${list}</div>`;
 }
 function splitRender() {
@@ -178,7 +196,7 @@ function splitRender() {
 }
 function splitPick(type) {
   const sh = splitSheet(); if (!sh) return;
-  splitSt = { type, count: SPLITS[type].def, shoulder: true, back: 'latup', extras: ['calf', 'glute'], abs: '', shift: {}, picks: [] };
+  splitSt = { type, count: SPLITS[type].def, shoulder: true, back: 'latup', extras: ['calf', 'glute'], abs: '', shift: {}, picks: [], order: {}, vars: {} };
   sh.setTitle(SPLITS[type].name);
   if (!sh.foot) {
     const f = document.createElement('div'); f.className = 'sheet-f'; sh.el.querySelector('.sheet').appendChild(f);
@@ -206,6 +224,7 @@ function splitExtra(x) {
   else { if (e.length >= splitSt.count - 2) { toast(`Bei ${splitSt.count} Übungen sind höchstens ${splitSt.count - 2} Extras möglich.`); return; } e.push(x); }
   splitSt.shift = {}; splitRender();
 }
+function splitReroll() { splitSt.order = {}; splitSt.vars = {}; splitSt.shift = {}; splitRender(); }
 function splitSwap(i) { splitSt.shift[i] = (splitSt.shift[i] || 0) + 1; splitRender(); }
 function splitGo() {
   const picks = splitSt.picks.filter(p => p.ex);
