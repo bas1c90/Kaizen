@@ -6,9 +6,7 @@
    TYPE    SF Pro (Text/Titel) + Chakra Petch (Zahlen, Hero) + DM Mono (System-Meldungen)
    LAYOUT  eine Spalte bis 600px, schwebende Glas-Navigation unten */
 @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('../fonts/manrope-latin.woff2') format('woff2'); }
-@font-face { font-family: 'DM Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/dmmono-400-latin.woff2') format('woff2'); }
 @font-face { font-family: 'DM Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/dmmono-500-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/chakra-petch-latin-600-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/chakra-petch-latin-700-normal.woff2') format('woff2'); }
 
 :root {
@@ -366,7 +364,6 @@ button.mtile { font: inherit; cursor: pointer; }
 .exc { padding: 16px 14px 14px; }
 .exc-h { display: flex; align-items: flex-start; gap: 6px; }
 .exc-h .t { flex: 1; min-width: 0; }
-.exc-title { background: none; border: 0; padding: 0; color: var(--text); font: 700 17px/1.25 var(--disp); text-align: left; }
 .exc-h select { margin-top: 8px; min-height: 40px; font-size: 14px; padding: 6px 30px 6px 10px; }
 .prev-hint { font-size: 13px; color: var(--muted); margin: 10px 0 2px; }
 .sets { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: 4px; table-layout: fixed; }
