@@ -399,3 +399,26 @@ function recordListHTML() {
     <div class="rec-list">${li}</div>
     ${rows.length > 8 ? `<button class="linkbtn" data-a="rec-all" style="margin-top:8px">${recShowAll ? 'Weniger anzeigen' : `Alle ${rows.length} anzeigen`}</button>` : ''}`;
 }
+
+/* ---------- Hotfix iOS: nach dem Schließen der Tastatur bleiben fixierte Leisten
+   (Tab-Leiste, Pause-Timer) manchmal verschoben. Ansicht dann neu ausrichten. ---------- */
+function fixViewport() {
+  setTimeout(() => {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; // Tastatur noch offen
+    const x = window.scrollX, y = window.scrollY;
+    window.scrollTo(x, y + 1); window.scrollTo(x, y);
+  }, 150);
+}
+document.addEventListener('focusout', fixViewport);
+window.addEventListener('pageshow', fixViewport);
+window.addEventListener('orientationchange', fixViewport);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fixViewport(); });
+if (window.visualViewport) {
+  let lastH = window.visualViewport.height;
+  window.visualViewport.addEventListener('resize', () => {
+    const h = window.visualViewport.height;
+    if (h > lastH + 80) fixViewport(); // Tastatur ging zu
+    lastH = h;
+  });
+}
