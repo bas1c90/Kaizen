@@ -1,5 +1,5 @@
 /* KAIZEN – Service Worker: App-Dateien für die Offline-Nutzung zwischenspeichern */
-const CACHE = 'kaizen-v16';
+const CACHE = 'kaizen-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,7 @@ const ASSETS = [
   './fonts/dmmono-500-latin.woff2',
   './assets/kaizen-icon-180.png',
   './assets/kaizen-icon-192.png',
-  './assets/kaizen-katana.svg',
+  './assets/kaizen-katana.png',
   './assets/nav-katana-cobalt.png',
   './assets/nav-quests-contour-cobalt.png',
   './assets/quests/pushups.webp',

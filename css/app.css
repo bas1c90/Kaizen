@@ -94,8 +94,8 @@ img { max-width: 100%; }
 }
 .topbar::before { content: ""; position: absolute; inset: 0 -100vw; z-index: -1; background: rgba(14, 14, 18, .72); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); opacity: var(--hdr-bg, 0); transition: opacity .2s; border-bottom: .5px solid var(--line-2); }
 .wordmark { display: flex; align-items: center; color: var(--text); text-decoration: none; min-width: 0; padding: 6px 0; }
-.wm { display: inline-flex; align-items: center; font: 600 19px/1 var(--font); letter-spacing: .34em; color: var(--text); white-space: nowrap; }
-.wm-blade { height: 2.1em; width: auto; margin: 0 .34em 0 .02em; transform: translateY(.2em); }
+.wm { display: inline-flex; align-items: center; font: 500 19px/1 var(--font); letter-spacing: .34em; color: var(--text); white-space: nowrap; }
+.wm-blade { height: 2.5em; width: auto; margin: 0 .34em 0 .02em; transform: translateY(-.18em); filter: drop-shadow(0 0 6px rgba(255, 255, 255, .12)); }
 .top-actions { display: flex; align-items: center; gap: 8px; }
 .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--bg-2); display: grid; place-items: center; padding: 0; flex: none; }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
