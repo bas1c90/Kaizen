@@ -1192,7 +1192,7 @@ function renderQuests() {
     <section class="system-hero">
       <div class="system-hero-head"><div><p class="system-kicker">RANG ${ri.cur.rank} · ${ri.level}/${RANKS.length}</p><h2>Rang ${ri.cur.rank}</h2>${equippedTitle() ? `<p class="system-title">「${esc(equippedTitle())}」</p>` : ''}
         <p class="system-next">${ri.next ? `Noch ${fmtN(ri.toNext)} XP bis ${ri.next.rank}` : 'Höchster Rang erreicht'}</p></div>
-        <button type="button" class="system-rank" data-a="open-ranks" aria-label="Rangübersicht öffnen"><img src="${rankImg(ri.cur)}" alt=""><i aria-hidden="true">↗</i></button></div>
+        <button type="button" class="system-rank" data-a="open-ranks" aria-label="Rangübersicht öffnen"><img src="${rankImg(ri.cur)}" alt=""><i aria-hidden="true">i</i></button></div>
       <div class="xp-track" role="progressbar" aria-label="Fortschritt zum nächsten Rang" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ri.pct * 100)}"><div class="xp-fill" style="width:${(ri.pct * 100).toFixed(1)}%"></div></div>
       <div class="xp-meta"><span>${fmtN(xp)} / ${ri.next ? fmtN(ri.next.xp) : 'MAX'} XP</span><span>${ri.next ? `Noch ${fmtN(ri.toNext)} XP` : 'Höchster Rang'}</span></div>
     </section>
